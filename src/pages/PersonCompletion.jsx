@@ -4,9 +4,6 @@ import { useDispatch, useSelector } from "react-redux"
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined"
 import ProfileCard from "../components/ProfileCard"
 import {
-  Card,
-  CardContent,
-  CircularProgress,
   Fab,
   Grid,
   Typography,
@@ -27,6 +24,7 @@ import MonthlyTargetChecklist from "../components/MonthlyTargetChecklist"
 import LinearProgressWithLabel from "../components/LinearProgressWithLabel"
 import { logout } from "../features/auth/authSlice"
 import moment from "moment"
+import { GroupedGridSkeleton } from "../components/LoadingSkeleton"
 
 function PersonCompletion() {
   const dispatch = useDispatch()
@@ -128,13 +126,7 @@ function PersonCompletion() {
   const renderResults = () => {
     if (!isSuccess) {
       return (
-        <Grid pb={10}>
-          <Card align='center'>
-            <CardContent>
-              <CircularProgress size='3rem' />
-            </CardContent>
-          </Card>
-        </Grid>
+        <GroupedGridSkeleton showSummary />
       )
     }
 

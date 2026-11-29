@@ -3,7 +3,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Grid,
   IconButton,
   Typography,
@@ -12,6 +11,7 @@ import EditIcon from "@mui/icons-material/BorderColorOutlined"
 import gradeEnum from "../enums/gradeEnum"
 import moment from "moment"
 import { useNavigate } from "react-router-dom"
+import { ProfileSkeleton } from "./LoadingSkeleton"
 
 function ProfileCard({ user, isLoading }) {
   const navigate = useNavigate()
@@ -28,13 +28,7 @@ function ProfileCard({ user, isLoading }) {
   return (
     <>
       {isLoading ? (
-        <Grid pb={10}>
-          <Card align='center'>
-            <CardContent>
-              <CircularProgress size='3rem' />
-            </CardContent>
-          </Card>
-        </Grid>
+        <ProfileSkeleton />
       ) : (
         <Card sx={{ marginBottom: 2 }}>
           <CardContent>

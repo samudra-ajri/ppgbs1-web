@@ -1,6 +1,5 @@
 import {
   Button,
-  CircularProgress,
   Fab,
   Grid,
   TextField,
@@ -16,6 +15,7 @@ import {
   reset,
 } from "../features/references/referenceSlice"
 import ReferenceCard from "../components/ReferenceCard"
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 function References() {
   const dispatch = useDispatch()
@@ -90,9 +90,7 @@ function References() {
       </form>
 
       {isLoading && references.length === 0 && (
-        <Grid container justifyContent='center' sx={{ pt: 1.5 }}>
-          <CircularProgress size={20} />
-        </Grid>
+        <ListSkeleton />
       )}
 
       <InfiniteScroll
@@ -100,9 +98,7 @@ function References() {
         next={loadMore}
         hasMore={hasNextPage}
         loader={
-          <Grid container justifyContent='center' sx={{ pt: 1.5 }}>
-            <CircularProgress size={20} />
-          </Grid>
+          <ListSkeleton count={2} />
         }
         endMessage={
           <Typography

@@ -3,14 +3,12 @@ import { useNavigate, useLocation } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import {
   Box,
-  Card,
-  CardContent,
-  CircularProgress,
   Container,
   Grid,
   Typography,
   TextField,
   Button,
+  Skeleton,
 } from "@mui/material"
 import {
   getGroupTargetsSummary,
@@ -29,6 +27,7 @@ import { getppd } from "../features/organizations/organizationSlice"
 import BackHeader from "../components/BackHeader"
 import gradeShortEnum from "../enums/gradeShortEnum"
 import PopDialog from "../components/PopDialog"
+import { GroupedGridSkeleton } from "../components/LoadingSkeleton"
 
 function MaterialTargetDetail() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -205,13 +204,10 @@ function MaterialTargetDetail() {
       />
 
       {!isSuccess ? (
-        <Grid pb={10}>
-          <Card align='center'>
-            <CardContent>
-              <CircularProgress size='3rem' />
-            </CardContent>
-          </Card>
-        </Grid>
+        <Box sx={{ mt: 3 }}>
+          <Skeleton variant='rounded' height={40} sx={{ mb: 5 }} />
+          <GroupedGridSkeleton withProgress={false} />
+        </Box>
       ) : (
         <Container sx={{ mt: 3, mb: 10 }}>
           {groupTargetsSummary?.length === 0 && (
@@ -238,9 +234,7 @@ function MaterialTargetDetail() {
 
               if (isLoadingMaterials || isDebouncing) {
                 return (
-                  <Box display='flex' justifyContent='center' my={5}>
-                    <CircularProgress size='2rem' />
-                  </Box>
+                  <GroupedGridSkeleton withProgress={false} />
                 )
               }
 

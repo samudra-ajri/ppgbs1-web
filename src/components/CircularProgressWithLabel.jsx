@@ -2,7 +2,7 @@ import PropTypes from 'prop-types'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
-import { Card, CardActionArea, Grid } from '@mui/material'
+import { Card, CardActionArea, Grid, Skeleton } from '@mui/material'
 import { Link } from 'react-router-dom'
 
 function CircularProgressWithLabel(props) {
@@ -39,9 +39,7 @@ function CircularProgressWithLabel(props) {
             >
               <Typography align='center' variant="caption" color="text.secondary">
                 {isloading === 'true' ? (
-                  <Grid align="center">
-                    <CircularProgress size={15} />
-                  </Grid>
+                  <Skeleton variant='text' width={36} />
                 ) : (
                   <b>{`${value.toFixed(2)}%`}<br /></b>
                 )}

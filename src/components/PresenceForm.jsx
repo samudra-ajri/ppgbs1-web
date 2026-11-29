@@ -1,8 +1,6 @@
 import {
   Card,
   CardContent,
-  CircularProgress,
-  Grid,
   Typography,
 } from "@mui/material"
 import moment from "moment"
@@ -12,6 +10,7 @@ import { toast } from "react-toastify"
 import { isPresent, reset } from "../features/presences/presenceSlice"
 import translate from "../utils/translate"
 import CheckIcon from "@mui/icons-material/CheckCircleOutlineRounded"
+import { DetailCardSkeleton } from "./LoadingSkeleton"
 
 function PresenceForm(props) {
   const { event, user } = props
@@ -49,9 +48,7 @@ function PresenceForm(props) {
 
   if (isLoadingPresentStatus)
     return (
-      <Grid align='center' sx={{ pt: 1.5 }}>
-        <CircularProgress size={20} />
-      </Grid>
+      <DetailCardSkeleton />
     )
 
   return (

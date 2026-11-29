@@ -1,9 +1,6 @@
 import {
   Box,
   Button,
-  Card,
-  CardContent,
-  CircularProgress,
   Grid,
   MenuItem,
   TextField,
@@ -28,6 +25,7 @@ import {
 } from "../features/updateCompletion/updateCompletionSlice.jsx"
 import { toast } from "react-toastify"
 import { logout } from "../features/auth/authSlice"
+import { ChecklistSkeleton } from "../components/LoadingSkeleton"
 
 function PersonInputCompletion() {
   const dispatch = useDispatch()
@@ -241,11 +239,7 @@ function PersonInputCompletion() {
         />
       </Box>
       {!isSuccess ? (
-        <Card align='center'>
-          <CardContent>
-            <CircularProgress size='3rem' />
-          </CardContent>
-        </Card>
+        <ChecklistSkeleton groups={[6]} />
       ) : (
         <>
           {isQuranHaditsCategory ? (

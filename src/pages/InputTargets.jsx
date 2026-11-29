@@ -1,10 +1,11 @@
-import { Box, CircularProgress, Typography } from '@mui/material'
+import { Box, Typography, Skeleton } from '@mui/material'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import TargetChip from '../components/TargetChip'
 import { getSubject, reset } from '../features/subjectDetails/subjectDetailsSlice'
 import { getCompletionBySubjectId, getUserCompletionBySubjectId,reset as resetCompletion } from '../features/completionDetails/completionDetailsSlice'
+import { ChipsSkeleton } from "../components/LoadingSkeleton"
 
 function InputTargets() {
   const dispatch = useDispatch()
@@ -71,8 +72,9 @@ function InputTargets() {
           </Box>
         </>
       ) : (
-        <Box mt={11} sx={{ display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress />
+        <Box mb={5}>
+          <Skeleton variant='text' width={160} sx={{ mb: 2 }} />
+          <ChipsSkeleton count={20} />
         </Box>
       )}
     </>

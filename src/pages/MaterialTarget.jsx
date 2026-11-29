@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from "react-redux"
 import {
   Box,
   Button,
-  CircularProgress,
   Container,
   FormControl,
   InputLabel,
@@ -34,6 +33,7 @@ import {
   duplicateMaterialTargets,
 } from "../features/materialTargets/materialTargetSlice"
 import gradeEnum from "../enums/gradeEnum"
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 function MaterialTarget() {
   const dispatch = useDispatch()
@@ -176,9 +176,7 @@ function MaterialTarget() {
       </Grid>
 
       {isLoading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
-          <CircularProgress />
-        </Box>
+        <ListSkeleton count={4} />
       ) : isError ? (
         <Typography color='error' align='center'>
           {message}

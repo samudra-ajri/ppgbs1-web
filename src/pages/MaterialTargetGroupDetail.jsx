@@ -3,9 +3,6 @@ import { useDispatch, useSelector } from "react-redux"
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom"
 import BackHeader from "../components/BackHeader"
 import {
-  Card,
-  CardContent,
-  CircularProgress,
   Grid,
   Typography,
 } from "@mui/material"
@@ -17,6 +14,7 @@ import {
 } from "../features/materialTargets/materialTargetSlice"
 import { logout } from "../features/auth/authSlice"
 import { getppd } from "../features/organizations/organizationSlice"
+import { CardGridSkeleton } from "../components/LoadingSkeleton"
 
 function MaterialTargetGroupDetail() {
   const dispatch = useDispatch()
@@ -89,11 +87,7 @@ function MaterialTargetGroupDetail() {
       <BackHeader title={category} />
 
       {!isSuccess ? (
-        <Card align='center'>
-          <CardContent>
-            <CircularProgress size='3rem' />
-          </CardContent>
-        </Card>
+        <CardGridSkeleton withProgress={false} sx={{ mt: 3 }} />
       ) : (
         <Container sx={{ mt: 3, mb: 10 }}>
           <Grid container pb={10} spacing={2}>

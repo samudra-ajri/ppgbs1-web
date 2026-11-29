@@ -1,9 +1,10 @@
-import { Typography } from "@mui/material"
+import { Box, Skeleton, Typography } from "@mui/material"
 import { useEffect } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { useLocation, useNavigate } from "react-router-dom"
 import BackHeader from "../components/BackHeader"
 import PresenceList from "../components/PresenceList"
+import { DetailCardSkeleton, ListSkeleton } from "../components/LoadingSkeleton"
 import { getEvent, reset } from "../features/event/eventSlice"
 
 function EventPresence() {
@@ -30,9 +31,17 @@ function EventPresence() {
         Daftar Hadir
       </Typography>
 
-      {isSuccess && (
+      {isSuccess ? (
+        <PresenceList event={event.data} user={user} />
+      ) : (
         <>
-          <PresenceList event={event.data} user={user} />
+          <DetailCardSkeleton stats={3} />
+          <Box sx={{ pt: 5, pb: 2, display: "flex", gap: 2 }}>
+            <Skeleton variant='rounded' height={40} sx={{ flex: 2 }} />
+            <Skeleton variant='rounded' height={40} sx={{ flex: 1 }} />
+          </Box>
+          <Skeleton variant='text' width={80} sx={{ mb: 1 }} />
+          <ListSkeleton />
         </>
       )}
     </>

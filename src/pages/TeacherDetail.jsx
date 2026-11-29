@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Divider,
   Grid,
   Stack,
@@ -22,6 +21,7 @@ import haditsOptions from "../constants/haditsOptions"
 import scopeOptions from "../constants/scopeOptions"
 import maritalStatusOptions from "../constants/maritalStatusOptions"
 import muballighStatusOptions from "../constants/muballighStatusOptions"
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 const EMPTY = "-"
 
@@ -282,9 +282,7 @@ function TeacherDetail() {
       <ProfileCard user={loadedPerson} isLoading={isLoading || isWaiting} />
 
       {isLoading || isWaiting ? (
-        <Grid align='center' sx={{ pt: 1.5 }}>
-          <CircularProgress size={20} />
-        </Grid>
+        <ListSkeleton count={3} />
       ) : (
         renderDetail()
       )}

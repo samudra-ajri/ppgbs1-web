@@ -1,4 +1,4 @@
-import { Chip, CircularProgress, Grid, Stack, Typography } from '@mui/material'
+import { Chip, Grid, Stack, Typography } from '@mui/material'
 import capitalize from 'capitalize'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -9,6 +9,7 @@ import { getSubjectsByCategory, reset } from '../features/subjects/subjectSlice'
 import { getRolesCounter } from '../features/userCounters/userCounterSlice'
 import { getAllCompletionsScores, reset as resetScores } from '../features/completionScores/completionScoreSlice'
 import translate from '../helpers/translateHelper'
+import { CardGridSkeleton } from "../components/LoadingSkeleton"
 
 function CompletedTargets() {
 	const dispatch = useDispatch()
@@ -68,8 +69,8 @@ function CompletedTargets() {
 						/>
 					))}
 				</Grid>)
-				: (<Grid align='center' sx={{ pt: 1.5 }}>
-					<CircularProgress size={20} />
+				: (<Grid container spacing={1} pt={2}>
+					<Grid item xs={12}><CardGridSkeleton count={4} /></Grid>
 				</Grid>)}
 
 		</>

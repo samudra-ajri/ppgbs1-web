@@ -5,7 +5,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Container,
   Drawer,
   Fab,
@@ -32,6 +31,7 @@ import {
 import { getppd, getppk } from "../features/organizations/organizationSlice"
 
 import gradeEnum from "../enums/gradeEnum"
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 function Generus() {
   const dispatch = useDispatch()
@@ -447,9 +447,7 @@ function Generus() {
       </Grid>
 
       {isLoading && (
-        <Grid align='center' sx={{ pt: 1.5 }}>
-          <CircularProgress size={20} />
-        </Grid>
+        <ListSkeleton />
       )}
 
       <InfiniteScroll
@@ -457,9 +455,7 @@ function Generus() {
         next={loadMoreUsers}
         hasMore={hasNextPage}
         loader={
-          <Grid align='center' sx={{ pt: 1.5 }}>
-            <CircularProgress size={20} />
-          </Grid>
+          <ListSkeleton count={2} />
         }
         endMessage={
           <Typography

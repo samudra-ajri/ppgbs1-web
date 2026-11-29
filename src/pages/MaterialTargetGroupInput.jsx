@@ -1,8 +1,5 @@
 import {
   Button,
-  Card,
-  CardContent,
-  CircularProgress,
   Container,
   Grid,
   Typography,
@@ -21,6 +18,7 @@ import {
 import { logout } from "../features/auth/authSlice"
 import { getppd } from "../features/organizations/organizationSlice"
 import { toast } from "react-toastify"
+import { ChecklistSkeleton } from "../components/LoadingSkeleton"
 
 function MaterialTargetGroupInput() {
   const dispatch = useDispatch()
@@ -224,11 +222,7 @@ function MaterialTargetGroupInput() {
       <BackHeader title={subcategory.replace(/%20/g, " ")} />
 
       {!isSuccess ? (
-        <Card align='center'>
-          <CardContent>
-            <CircularProgress size='3rem' />
-          </CardContent>
-        </Card>
+        <ChecklistSkeleton groups={[6]} />
       ) : (
         <>
           <Container sx={{ mt: 3, mb: 10 }}>

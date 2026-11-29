@@ -3,9 +3,6 @@ import { useDispatch, useSelector } from "react-redux"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import BackHeader from "../components/BackHeader"
 import {
-  Card,
-  CardContent,
-  CircularProgress,
   Grid,
   MenuItem,
   TextField,
@@ -20,6 +17,7 @@ import {
 } from "../features/completionScores/completionScoreSlice"
 import gradeEnum from "../enums/gradeEnum"
 import { logout } from "../features/auth/authSlice"
+import { CardGridSkeleton } from "../components/LoadingSkeleton"
 
 function UserCompletionByCategory() {
   const dispatch = useDispatch()
@@ -137,11 +135,7 @@ function UserCompletionByCategory() {
       )}
 
       {!isSuccess ? (
-        <Card align='center'>
-          <CardContent>
-            <CircularProgress size='3rem' />
-          </CardContent>
-        </Card>
+        <CardGridSkeleton sx={{ mt: 1 }} />
       ) : (
         <Grid container pb={10} spacing={2} mt={1}>
           {sumCompletions.map((sumCompletion, index) => {

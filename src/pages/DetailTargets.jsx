@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom'
 import BackHeader from '../components/BackHeader'
 import { getSubjectsByCategory, reset as resetSubject } from '../features/subjects/subjectSlice'
 import TargetCard from '../components/TargetCard'
-import { CircularProgress, Typography } from '@mui/material'
+import { Typography } from '@mui/material'
 import { Box } from '@mui/system'
 import LinearProgressWithLabel from '../components/LinearProgressWithLabel'
 import { getCompletionsByCategory, getUserCompletionsByCategory, reset } from '../features/completions/completionSlice'
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 function DetailTargets() {
   const dispatch = useDispatch()
@@ -75,9 +76,7 @@ function DetailTargets() {
         } />
       </Box>
       {!isSuccess ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress />
-        </Box>
+        <ListSkeleton count={4} />
       ) : (
         <Box mb={5}>
           {listSubjects(subjects).map((subject) => (

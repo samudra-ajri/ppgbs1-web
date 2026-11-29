@@ -1,10 +1,11 @@
-import { CircularProgress, Grid, Typography } from "@mui/material"
+import { Typography } from "@mui/material"
 import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
 import InfiniteScroll from "react-infinite-scroll-component"
 import PeopleCard from "../components/PeopleCard"
 import { getUsersPaginate, reset } from "../features/users/userSlice"
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 function ResetPasswordList() {
   const dispatch = useDispatch()
@@ -43,9 +44,7 @@ function ResetPasswordList() {
       </Typography>
 
       {isLoading && (
-        <Grid align='center' sx={{ pt: 1.5 }}>
-          <CircularProgress size={20} />
-        </Grid>
+        <ListSkeleton />
       )}
 
       <InfiniteScroll
@@ -53,9 +52,7 @@ function ResetPasswordList() {
         next={loadMoreUsers}
         hasMore={hasNextPage}
         loader={
-          <Grid align='center' sx={{ pt: 1.5 }}>
-            <CircularProgress size={20} />
-          </Grid>
+          <ListSkeleton count={2} />
         }
         endMessage={
           <Typography

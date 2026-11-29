@@ -1,6 +1,5 @@
 import {
   Button,
-  CircularProgress,
   Fab,
   Grid,
   TextField,
@@ -13,6 +12,7 @@ import { useNavigate } from "react-router-dom"
 import EventCard from "../components/EventCard"
 import { listEvents, reset } from "../features/listEvents/listEventsSlice"
 import InfiniteScroll from "react-infinite-scroll-component"
+import { ListSkeleton } from "../components/LoadingSkeleton"
 
 function Event() {
   const dispatch = useDispatch()
@@ -100,9 +100,7 @@ function Event() {
       </form>
 
       {!isSuccess && (
-        <Grid align='center' sx={{ pt: 1.5 }}>
-          <CircularProgress size={20} />
-        </Grid>
+        <ListSkeleton />
       )}
 
       <InfiniteScroll
@@ -110,9 +108,7 @@ function Event() {
         next={fetchMoreEvents}
         hasMore={hasNextPage}
         loader={
-          <Grid align='center' sx={{ pt: 1.5 }}>
-            <CircularProgress size={20} />
-          </Grid>
+          <ListSkeleton count={2} />
         }
       >
         {isSuccess &&

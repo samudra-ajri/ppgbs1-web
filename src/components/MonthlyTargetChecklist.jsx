@@ -4,10 +4,8 @@ import {
   Box,
   Button,
   Card,
-  CardContent,
   Checkbox,
   Chip,
-  CircularProgress,
   Collapse,
   Divider,
   Grid,
@@ -22,6 +20,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMoreRounded"
 import TrophyIcon from "@mui/icons-material/EmojiEventsRounded"
 import { toast } from "react-toastify"
 import LinearProgressWithLabel from "./LinearProgressWithLabel"
+import { ChecklistSkeleton } from "./LoadingSkeleton"
 import gradeEnum from "../enums/gradeEnum"
 import {
   targetLabel,
@@ -227,13 +226,7 @@ function MonthlyTargetChecklist(props) {
   }
 
   if (!isSuccess) {
-    return (
-      <Card align='center'>
-        <CardContent>
-          <CircularProgress size='3rem' />
-        </CardContent>
-      </Card>
-    )
+    return <ChecklistSkeleton showSummary={showSummary} />
   }
 
   if (sumCompletions?.length === 0) {

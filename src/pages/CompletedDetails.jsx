@@ -1,7 +1,5 @@
 import {
   Chip,
-  CircularProgress,
-  Grid,
   Pagination,
   Stack,
   Typography,
@@ -18,6 +16,7 @@ import { getRolesCounter } from "../features/userCounters/userCounterSlice"
 import { Box } from "@mui/system"
 import chroma from "chroma-js"
 import { useState } from "react"
+import { ChipsSkeleton } from "../components/LoadingSkeleton"
 
 function CompletedDetails() {
   const dispatch = useDispatch()
@@ -119,9 +118,7 @@ function CompletedDetails() {
       </Stack>
       <Box textAlign={align()} pt={1}>
         {isLoadingSubject ? (
-          <Grid align='center' sx={{ pt: 1.5 }}>
-            <CircularProgress size={20} />
-          </Grid>
+          <ChipsSkeleton />
         ) : (
           subjectTargets
             .slice(chunkSize * (page - 1), chunkSize * page)

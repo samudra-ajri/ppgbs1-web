@@ -1,8 +1,5 @@
 import {
   Box,
-  Card,
-  CardContent,
-  CircularProgress,
   Grid,
   MenuItem,
   TextField,
@@ -21,6 +18,7 @@ import {
 import gradeEnum from "../enums/gradeEnum"
 import { toast } from "react-toastify"
 import { logout } from "../features/auth/authSlice"
+import { ChecklistSkeleton } from "../components/LoadingSkeleton"
 
 function GroupInputCompletion() {
   const dispatch = useDispatch()
@@ -172,11 +170,7 @@ function GroupInputCompletion() {
         />
       </Box>
       {!isSuccess ? (
-        <Card align='center'>
-          <CardContent>
-            <CircularProgress size='3rem' />
-          </CardContent>
-        </Card>
+        <ChecklistSkeleton groups={[6]} />
       ) : (
         <>
           {isQuranHaditsCategory ? (

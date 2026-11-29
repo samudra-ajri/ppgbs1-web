@@ -2,9 +2,6 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import {
-  Card,
-  CardContent,
-  CircularProgress,
   Grid,
   Typography,
   Tabs,
@@ -22,6 +19,7 @@ import SumCompletionCard from "../components/SumCompletionCard"
 import MonthlyTargetChecklist from "../components/MonthlyTargetChecklist"
 import LinearProgressWithLabel from "../components/LinearProgressWithLabel"
 import { logout } from "../features/auth/authSlice"
+import { GroupedGridSkeleton } from "../components/LoadingSkeleton"
 
 function UserCompletion() {
   const dispatch = useDispatch()
@@ -77,13 +75,7 @@ function UserCompletion() {
     return (
       <>
         {!isSuccess ? (
-          <Grid pb={10}>
-            <Card align='center'>
-              <CardContent>
-                <CircularProgress size='3rem' />
-              </CardContent>
-            </Card>
-          </Grid>
+          <GroupedGridSkeleton showSummary />
         ) : (
           <Box>
             {sumCompletions?.length > 0 && (

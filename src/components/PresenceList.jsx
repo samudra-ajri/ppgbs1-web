@@ -44,6 +44,7 @@ import { getppd, getppk } from "../features/organizations/organizationSlice"
 import capitalize from "capitalize"
 import gradeShortEnum from "../enums/gradeShortEnum"
 import gradeEnum from "../enums/gradeEnum"
+import { ListSkeleton, StatSkeleton } from "./LoadingSkeleton"
 
 function PresenceList(props) {
   const { event, user } = props
@@ -94,6 +95,7 @@ function PresenceList(props) {
     isLoading,
     hasNextPage,
     isSuccessAttenders,
+    isLoadingAttenders,
     isSuccessCreatePresence,
     isLoadingUpdate,
   } = useSelector((state) => state.presences)
@@ -403,30 +405,40 @@ function PresenceList(props) {
           <Typography variant='h5'>{event.name}</Typography>
           <Typography variant='body2'>{eventTime()}</Typography>
 
-          <Box sx={{ display: "flex", justifyContent: "space-around", mt: 2 }}>
-            <Box textAlign='center'>
-              <Typography variant='h5'>{statusCount?.izin}</Typography>
-              <Typography variant='body2'>Izin</Typography>
+          {!statusCount ? (
+            <Box
+              sx={{ display: "flex", justifyContent: "space-around", mt: 2 }}
+            >
+              <StatSkeleton />
+              <StatSkeleton />
+              <StatSkeleton />
             </Box>
-            <Box textAlign='center'>
-              <Typography
-                variant='h5'
-                sx={{ fontWeight: "bold", fontSize: "1.5rem" }}
-              >
-                {statusCount?.hadir}
-              </Typography>
-              <Typography
-                variant='body2'
-                sx={{ fontWeight: "bold", fontSize: "1.2rem" }}
-              >
-                Hadir
-              </Typography>
+          ) : (
+            <Box sx={{ display: "flex", justifyContent: "space-around", mt: 2 }}>
+              <Box textAlign='center'>
+                <Typography variant='h5'>{statusCount?.izin}</Typography>
+                <Typography variant='body2'>Izin</Typography>
+              </Box>
+              <Box textAlign='center'>
+                <Typography
+                  variant='h5'
+                  sx={{ fontWeight: "bold", fontSize: "1.5rem" }}
+                >
+                  {statusCount?.hadir}
+                </Typography>
+                <Typography
+                  variant='body2'
+                  sx={{ fontWeight: "bold", fontSize: "1.2rem" }}
+                >
+                  Hadir
+                </Typography>
+              </Box>
+              <Box textAlign='center'>
+                <Typography variant='h5'>{statusCount?.alpa}</Typography>
+                <Typography variant='body2'>Alpa</Typography>
+              </Box>
             </Box>
-            <Box textAlign='center'>
-              <Typography variant='h5'>{statusCount?.alpa}</Typography>
-              <Typography variant='body2'>Alpa</Typography>
-            </Box>
-          </Box>
+          )}
         </CardContent>
       </Card>
 
@@ -489,14 +501,15 @@ function PresenceList(props) {
         </Button>
       </Grid>
 
+      {/* muat awal / setelah filter: hasNextPage masih false, jadi loader InfiniteScroll tidak tampil */}
+      {isLoadingAttenders && attenders.length === 0 && <ListSkeleton />}
+
       <InfiniteScroll
         dataLength={attenders?.length || 0}
         next={fetchMoreAttenders}
         hasMore={hasNextPage}
         loader={
-          <Grid align='center' sx={{ pt: 1.5 }}>
-            <CircularProgress size={20} />
-          </Grid>
+          <ListSkeleton count={2} />
         }
         endMessage={
           <Typography
@@ -505,7 +518,7 @@ function PresenceList(props) {
             color='text.secondary'
             variant='body2'
           >
-            {attenders.length === 0 && "Tidak ditemukan"}
+            {attenders.length === 0 && !isLoadingAttenders && "Tidak ditemukan"}
           </Typography>
         }
       >

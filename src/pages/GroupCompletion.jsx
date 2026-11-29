@@ -7,7 +7,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Container,
   Drawer,
   Grid,
@@ -30,6 +29,7 @@ import { logout } from "../features/auth/authSlice"
 import { getppd, getppk } from "../features/organizations/organizationSlice"
 import gradeEnum from "../enums/gradeEnum"
 import { createInitialData } from "../features/initialData/initialDataSlice"
+import { GroupedGridSkeleton } from "../components/LoadingSkeleton"
 
 function GroupCompletion() {
   const dispatch = useDispatch()
@@ -405,13 +405,9 @@ function GroupCompletion() {
           Target bulan ini belum dibuat.
         </Typography>
       ) : !isSuccess ? (
-        <Grid pb={10}>
-          <Card align='center'>
-            <CardContent>
-              <CircularProgress size='3rem' />
-            </CardContent>
-          </Card>
-        </Grid>
+        <Box mt={3}>
+          <GroupedGridSkeleton showSummary />
+        </Box>
       ) : (
         <Box>
           {sumCompletions?.length > 0 && (
