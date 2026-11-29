@@ -490,7 +490,7 @@ function Generus() {
         color='success'
         aria-label='download excel'
         onClick={onClickDownload}
-        sx={{ position: "fixed", bottom: 76, right: 16 }}
+        sx={{ position: "fixed", bottom: 96, right: 20 }}
       >
         <FileDownloadOutlinedIcon />
       </Fab>
@@ -500,7 +500,7 @@ function Generus() {
         color='info'
         aria-label='create user'
         onClick={onClickCreateUser}
-        sx={{ position: "fixed", bottom: 136, right: 16 }}
+        sx={{ position: "fixed", bottom: 156, right: 16 }}
       >
         <AddRoundedIcon fontSize='large' />
       </Fab>

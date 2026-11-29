@@ -134,7 +134,7 @@ function Event() {
           color='info'
           aria-label='create event'
           onClick={onClick}
-          sx={{ position: "fixed", bottom: 76, right: 16 }}
+          sx={{ position: "fixed", bottom: 96, right: 16 }}
         >
           <AddRoundedIcon fontSize='large' />
         </Fab>

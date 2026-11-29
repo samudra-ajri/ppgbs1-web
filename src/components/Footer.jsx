@@ -27,7 +27,8 @@ function Footer() {
       container
       spacing={2}
       paddingTop={10}
-      paddingBottom={10}
+      // ruang untuk bottom nav yang melayang (16px jarak + 64px tinggi)
+      paddingBottom={12}
       textAlign='center'
     >
       <Grid item xs={12}>

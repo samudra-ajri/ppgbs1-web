@@ -394,7 +394,7 @@ function MaterialTarget() {
           color='info'
           aria-label='create material target'
           onClick={() => navigate("/c/material-target/create")}
-          sx={{ position: "fixed", bottom: 76, right: 16 }}
+          sx={{ position: "fixed", bottom: 96, right: 16 }}
         >
           <AddRoundedIcon fontSize='large' />
         </Fab>

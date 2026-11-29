@@ -127,7 +127,7 @@ function References() {
           color='info'
           aria-label='add file'
           onClick={onClickAddFile}
-          sx={{ position: "fixed", bottom: 76, right: 16 }}
+          sx={{ position: "fixed", bottom: 96, right: 16 }}
         >
           <AddRoundedIcon />
         </Fab>
