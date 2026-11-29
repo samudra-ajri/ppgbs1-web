@@ -21,6 +21,10 @@ import {
   createCompletion,
   createCompletionByAdmin,
 } from '../features/updateCompletion/updateCompletionSlice'
+import {
+  targetProgressMessage,
+  toastOptions,
+} from '../helpers/targetProgressHelper'
 
 const tabStyle = {
   textTransform: 'none',
@@ -47,6 +51,8 @@ function EventPresence() {
   const { user } = useSelector((state) => state.auth)
   const { event, isSuccess } = useSelector((state) => state.events)
   const { isPresentStatus } = useSelector((state) => state.presences)
+  // daftar target bulan kegiatan, dimuat oleh MonthlyTargetChecklist
+  const { sumCompletions } = useSelector((state) => state.completionScores)
   const [tab, setTab] = useState(0)
   const [noMaterialAdditionReason, setNoMaterialAdditionReason] = useState('')
   const [selectedMaterialIds, setSelectedMaterialIds] = useState([])
@@ -131,6 +137,20 @@ function EventPresence() {
           }),
         ).unwrap()
       }
+
+      // capaian lama ditambah yang baru dicentang, dihitung sebelum daftar dimuat ulang
+      const progress = targetProgressMessage({
+        month,
+        total: sumCompletions?.length ?? 0,
+        done:
+          sumCompletions?.filter(
+            (item) =>
+              item.completionCount > 0 ||
+              selectedMaterialIds.includes(item.materialId),
+          ).length ?? 0,
+      })
+      toast.success(progress.text, toastOptions(progress))
+
       // muat ulang daftar supaya capaian yang baru tersimpan ikut terkunci
       setChecklistKey((prevState) => prevState + 1)
     } catch (error) {

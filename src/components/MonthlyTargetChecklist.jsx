@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   Checkbox,
+  Chip,
   CircularProgress,
   Collapse,
   Divider,
@@ -18,9 +19,15 @@ import {
 } from "@mui/material"
 import ExpandLessIcon from "@mui/icons-material/ExpandLessRounded"
 import ExpandMoreIcon from "@mui/icons-material/ExpandMoreRounded"
+import TrophyIcon from "@mui/icons-material/EmojiEventsRounded"
 import { toast } from "react-toastify"
 import LinearProgressWithLabel from "./LinearProgressWithLabel"
 import gradeEnum from "../enums/gradeEnum"
+import {
+  targetLabel,
+  targetProgressMessage,
+  toastOptions,
+} from "../helpers/targetProgressHelper"
 import {
   getSumCompletions,
   reset,
@@ -135,6 +142,17 @@ function MonthlyTargetChecklist(props) {
 
   const hasChanges = changes.added.length > 0 || changes.removed.length > 0
 
+  const isTargetCompleted = totalPercentage >= 100
+
+  // dihitung dari centang lokal, yang setelah simpan berhasil sama dengan data tersimpan
+  const progressMessage = () =>
+    targetProgressMessage({
+      month,
+      total: sumCompletions?.length ?? 0,
+      done:
+        sumCompletions?.filter((item) => inputs[item.materialId]).length ?? 0,
+    })
+
   // halaman induk perlu tahu capaian baru yang dicentang, mis. untuk validasi
   useEffect(() => {
     if (onSelectionChange) onSelectionChange(changes.added)
@@ -190,7 +208,8 @@ function MonthlyTargetChecklist(props) {
             ).unwrap()
           : dispatch(deleteCompletion({ materialIds: removed })).unwrap())
       }
-      toast.success("Hore! Berhasil update.")
+      const progress = progressMessage()
+      toast.success(progress.text, toastOptions(progress))
       fetchTargets()
     } catch (error) {
       toast.error(error)
@@ -335,13 +354,31 @@ function MonthlyTargetChecklist(props) {
         >
           {showSummary && (
             <>
-              <Typography
-                variant='body2'
-                style={{ fontWeight: "bold" }}
-                gutterBottom
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  mb: 0.5,
+                }}
               >
-                Total
-              </Typography>
+                <Typography variant='body2' style={{ fontWeight: "bold" }}>
+                  Total
+                </Typography>
+                {isTargetCompleted && (
+                  <Chip
+                    icon={<TrophyIcon />}
+                    label={`${targetLabel(month)} Tuntas`}
+                    size='small'
+                    sx={{
+                      bgcolor: "gold.main",
+                      color: "white",
+                      fontWeight: "bold",
+                      "& .MuiChip-icon": { color: "white" },
+                    }}
+                  />
+                )}
+              </Box>
               <LinearProgressWithLabel value={totalPercentage} />
             </>
           )}
