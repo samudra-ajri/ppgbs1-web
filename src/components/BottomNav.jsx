@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom"
 import { useSelector } from "react-redux"
-import { Box, ButtonBase, Paper } from "@mui/material"
+import { Box, ButtonBase, Paper, Typography } from "@mui/material"
 
 import LoginIcon from "@mui/icons-material/LoginRounded"
 import PersonAddIcon from "@mui/icons-material/PersonAddAlt1Outlined"
@@ -102,20 +102,32 @@ function BottomNav() {
               key={to}
               component={Link}
               to={to}
-              aria-label={label}
-              title={label}
               aria-current={active ? "page" : undefined}
               sx={{
-                width: 48,
-                height: 48,
-                borderRadius: "50%",
+                flex: 1,
+                maxWidth: 96,
+                height: 52,
+                borderRadius: 999,
+                display: "flex",
+                flexDirection: "column",
+                gap: 0.25,
                 color: active ? "primary.main" : "text.secondary",
                 transition: "color 0.2s, background-color 0.2s",
                 "&:hover": { bgcolor: "action.hover" },
-                "& .MuiSvgIcon-root": { fontSize: 26 },
+                "& .MuiSvgIcon-root": { fontSize: 24 },
               }}
             >
               {icon}
+              <Typography
+                component='span'
+                sx={{
+                  fontSize: 11,
+                  lineHeight: 1.2,
+                  fontWeight: active ? 700 : 500,
+                }}
+              >
+                {label}
+              </Typography>
             </ButtonBase>
           )
         })}
