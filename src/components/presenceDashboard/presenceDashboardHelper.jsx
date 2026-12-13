@@ -89,7 +89,7 @@ export const sortGrades = (grades) => [...grades].sort((a, b) => GRADE_OPTIONS.i
 // Kelas di luar daftar jenjang dikumpulkan di "Lainnya"; jenjang tanpa data tidak ditampilkan.
 // generusByGroup: generus unik per jenjang dari server ({ cr, pr, rm, pn, other }); tidak dijumlah
 // dari per kelas karena generus yang naik kelas di periode itu akan terhitung dua kali.
-export const groupGradeRows = (gradeRows, generusByGroup = {}, previousRateByGroup = {}) => {
+export const groupGradeRows = (gradeRows, generusByGroup = {}, previousRateByGroup = {}, eventsByGroup = {}) => {
   const groups = [...GRADE_GROUPS, { id: "other", label: "Lainnya", grades: null }]
   return groups
     .map((group) => {
@@ -104,6 +104,8 @@ export const groupGradeRows = (gradeRows, generusByGroup = {}, previousRateByGro
         id: group.id,
         label: group.label,
         generus: generusByGroup[group.id] ?? null,
+        // kegiatan unik dari server; tidak dijumlahkan dari kelas karena satu kegiatan bisa diikuti banyak kelas
+        events: eventsByGroup[group.id] ?? null,
         previousAttendanceRate: previousRateByGroup[group.id] ?? null,
         hadir: sum("hadir"),
         izin: sum("izin"),

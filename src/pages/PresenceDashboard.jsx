@@ -428,7 +428,7 @@ function PresenceDashboard() {
   )
 
   const gradeGroupRows = overview
-    ? groupGradeRows(overview.byGrade, overview.generusByGradeGroup, overview.previousRateByGradeGroup)
+    ? groupGradeRows(overview.byGrade, overview.generusByGradeGroup, overview.previousRateByGradeGroup, overview.eventsByGradeGroup)
     : []
   const highlights = overview
     ? buildHighlights({

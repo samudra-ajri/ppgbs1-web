@@ -8,6 +8,14 @@ const GENDERS = [
   { id: "P", label: "Perempuan" },
 ]
 
+const genderMeta = (row) =>
+  [
+    row.generus !== undefined && row.generus !== null ? `${formatNumber(row.generus)} generus` : null,
+    row.events !== undefined && row.events !== null ? `${formatNumber(row.events)} kegiatan` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ") || "Belum ada data"
+
 // Hanya dua kelompok: dua kotak angka berdampingan lebih mudah dibandingkan daripada daftar.
 function GenderCard({ rows }) {
   const byGender = Object.fromEntries(rows.map((row) => [row.gender, row]))
@@ -35,7 +43,7 @@ function GenderCard({ rows }) {
                     {formatRate(row?.attendanceRate)}
                   </Typography>
                   <Typography variant='caption' color='text.secondary' sx={{ display: "block", mb: 1 }}>
-                    {row?.generus !== undefined && row?.generus !== null ? `${formatNumber(row.generus)} generus` : "Belum ada data"}
+                    {row ? genderMeta(row) : "Belum ada data"}
                   </Typography>
                   {row && <StatusBar hadir={row.hadir} izin={row.izin} alpa={row.alpa} height={6} showLegend compact />}
                   {row && (

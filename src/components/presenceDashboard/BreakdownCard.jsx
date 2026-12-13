@@ -6,8 +6,14 @@ import StatusBar from "./StatusBar"
 import RateChange from "./RateChange"
 import { cardSx, formatNumber, formatRate, rateColor } from "./presenceDashboardHelper"
 
-// Keterangan bawaan: jumlah generus kalau tersedia (jumlah absensi tidak ditampilkan).
-const defaultMeta = (row) => (row.generus === null || row.generus === undefined ? null : `${formatNumber(row.generus)} generus`)
+// Keterangan bawaan: jumlah generus & kegiatan kalau tersedia (jumlah absensi tidak ditampilkan).
+const hasValue = (value) => value !== null && value !== undefined
+const defaultMeta = (row) => {
+  const parts = []
+  if (hasValue(row.generus)) parts.push(`${formatNumber(row.generus)} generus`)
+  if (hasValue(row.events)) parts.push(`${formatNumber(row.events)} kegiatan`)
+  return parts.length ? parts.join(" · ") : null
+}
 
 function BreakdownRow({ row, label, meta, onClick, action = "chevron", isExpanded = false }) {
   const color = rateColor(row.attendanceRate)
