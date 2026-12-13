@@ -13,7 +13,6 @@ import BarIcon from "@mui/icons-material/InsertChartOutlinedRounded"
 import PeopleListIcon from "@mui/icons-material/PersonSearchOutlined"
 import EventIcon from "@mui/icons-material/EventRounded"
 import RestPasswordIcon from "@mui/icons-material/LockResetRounded"
-import QueryStatsIcon from "@mui/icons-material/QueryStatsRounded"
 import BookIcon from "@mui/icons-material/BookOutlined"
 import AddBarIcon from "@mui/icons-material/AddchartRounded"
 import InsightsIcon from "@mui/icons-material/InsightsRounded"
@@ -69,17 +68,12 @@ function Menu() {
     ...(user?.currentPosition?.type === "ADMIN"
       ? [
           {
-            to: "/presence-dashboard",
+            to: "/dashboard",
             icon: <InsightsIcon fontSize='large' color='info' />,
-            text: "Dashboard Kehadiran",
+            text: "Dashboard",
           },
         ]
       : []),
-    {
-      to: "/activities-logs",
-      icon: <QueryStatsIcon fontSize='large' color='info' />,
-      text: "Dashboard",
-    },
   ]
 
   return (

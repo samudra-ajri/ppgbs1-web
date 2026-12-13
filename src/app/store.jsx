@@ -11,7 +11,6 @@ import userReducer from "../features/users/userSlice"
 import userCounterReducer from "../features/userCounters/userCounterSlice"
 import personReducer from "../features/persons/personSlice"
 import completedTargetReducer from "../features/targetCompleted/targetCompletedSlice"
-import dashboardReducer from "../features/Dashboards/dashboardSlice"
 import eventReducer from "../features/event/eventSlice"
 import listEventsReducer from "../features/listEvents/listEventsSlice"
 import presencesReducer from "../features/presences/presenceSlice"
@@ -38,7 +37,6 @@ export const store = configureStore({
     usersCounter: userCounterReducer,
     person: personReducer,
     completedTargets: completedTargetReducer,
-    dashboard: dashboardReducer,
     events: eventReducer,
     listEvents: listEventsReducer,
     presences: presencesReducer,

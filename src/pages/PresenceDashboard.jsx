@@ -448,7 +448,7 @@ function PresenceDashboard() {
     <Box sx={{ pb: 10 }}>
       <Box>
         <Typography variant='h6' fontWeight='bold'>
-          Dashboard Kehadiran
+          Dashboard
         </Typography>
         <Typography variant='body2' color='text.secondary'>
           <Box component='span' sx={{ whiteSpace: "nowrap" }}>

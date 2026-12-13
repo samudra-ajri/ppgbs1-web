@@ -3,7 +3,6 @@ import "react-toastify/dist/ReactToastify.css"
 import BottomNav from "../components/BottomNav"
 import Header from "../components/Header"
 import CompletionDashboard from "../pages/CompletionDashboard"
-import Dashboard from "../pages/Dashboard"
 import Generus from "../pages/Generus"
 import Login from "../pages/Login"
 import Register from "../pages/Register"
@@ -20,7 +19,6 @@ import { useSelector, useDispatch } from "react-redux"
 import { Suspense, lazy, useEffect } from "react"
 import { logout } from "../features/auth/authSlice"
 import References from "../pages/References"
-import Kibana from "../components/Kibana"
 import { Container } from "@mui/material"
 import MaterialTarget from "../pages/MaterialTarget"
 import { ListSkeleton } from "../components/LoadingSkeleton"
@@ -51,7 +49,6 @@ function MainLayout() {
       <Header />
       <Container maxWidth='sm' sx={{ pt: 11 }}>
         <Routes>
-          <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/users' element={<Generus />} />
           <Route path='/completion' element={<CompletionDashboard />} />
           <Route path='/profile' element={<Profile />} />
@@ -62,12 +59,11 @@ function MainLayout() {
           <Route path='/forgot-password' element={<FortgotPassword />} />
           <Route path='/register' element={<Register />} />
           <Route path='/events' element={<Event />} />
-          <Route path='/dashboard' element={<Dashboard />} />
           <Route path='/reset-passwords' element={<ResetPasswordList />} />
           <Route path='/decide-position' element={<DecidePosition />} />
           <Route path='/references' element={<References />} />
           <Route
-            path='/presence-dashboard'
+            path='/dashboard'
             element={
               <Suspense fallback={<ListSkeleton count={4} />}>
                 <PresenceDashboard />
@@ -77,10 +73,6 @@ function MainLayout() {
           <Route path='/' element={<Menu />} />
         </Routes>
       </Container>
-
-      <Routes>
-        <Route path='/activities-logs' element={<Kibana />} />
-      </Routes>
 
       <Footer />
       <BottomNav />
