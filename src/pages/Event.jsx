@@ -1,5 +1,7 @@
 import {
+  Box,
   Button,
+  Chip,
   Fab,
   Grid,
   TextField,
@@ -8,9 +10,13 @@ import {
 import AddRoundedIcon from "@mui/icons-material/AddRounded"
 import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import EventCard from "../components/EventCard"
-import { listEvents, reset } from "../features/listEvents/listEventsSlice"
+import {
+  listEvents,
+  listTodayEvents,
+  reset,
+} from "../features/listEvents/listEventsSlice"
 import InfiniteScroll from "react-infinite-scroll-component"
 import { ListSkeleton } from "../components/LoadingSkeleton"
 
@@ -18,9 +24,14 @@ function Event() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
-  const { events, hasNextPage, isSuccess } = useSelector(
-    (state) => state.listEvents,
-  )
+  const { events, hasNextPage, isSuccess, todayEvents, isTodaySuccess } =
+    useSelector((state) => state.listEvents)
+  // keep the tab in the URL so "back" from an event detail returns to it
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get("tab") === "all" ? "all" : "today"
+  const onChangeTab = (value) => {
+    setSearchParams(value === "all" ? { tab: "all" } : {}, { replace: true })
+  }
   const [page, setPage] = useState(1)
   const [searchBar, setSearchBar] = useState("")
   const [filters, setFilters] = useState({
@@ -38,6 +49,7 @@ function Event() {
       ...prevState,
       search: searchBar,
     }))
+    setPage(1)
     dispatch(reset())
   }
 
@@ -50,6 +62,13 @@ function Event() {
       dispatch(reset())
     }
   }, [user, navigate, dispatch, filters])
+
+  useEffect(() => {
+    if (!user) return
+    user.currentPosition.type === "ADMIN" || user.currentPosition.type === "PENGAJAR"
+      ? dispatch(listTodayEvents({ search: filters.search, isGroupHead: "false" }))
+      : dispatch(listTodayEvents({ search: filters.search, groupId: "null" }))
+  }, [user, dispatch, filters.search])
 
   const fetchMoreEvents = () => {
     if (hasNextPage) {
@@ -99,6 +118,46 @@ function Event() {
         </Grid>
       </form>
 
+      <Box sx={{ display: "flex", gap: 1, pb: 2 }}>
+        <Chip
+          label='Hari Ini'
+          color='info'
+          variant={activeTab === "today" ? "solid" : "outlined"}
+          onClick={() => onChangeTab("today")}
+        />
+        <Chip
+          label='Semua'
+          color='info'
+          variant={activeTab === "all" ? "solid" : "outlined"}
+          onClick={() => onChangeTab("all")}
+        />
+      </Box>
+
+      {activeTab === "today" && (
+        <>
+          {!isTodaySuccess && <ListSkeleton />}
+
+          {isTodaySuccess &&
+            todayEvents.map((event) => (
+              <EventCard key={`today-${event.id}`} event={event} user={user} />
+            ))}
+
+          {isTodaySuccess && todayEvents.length === 0 && (
+            <Typography
+              textAlign='center'
+              pt={3}
+              color='text.secondary'
+              variant='body2'
+            >
+              Tidak ada kegiatan hari ini.
+            </Typography>
+          )}
+        </>
+      )}
+
+      {activeTab === "all" && (
+      <>
+
       {!isSuccess && (
         <ListSkeleton />
       )}
@@ -126,6 +185,8 @@ function Event() {
         >
           Belum ada kegiatan.
         </Typography>
+      )}
+      </>
       )}
 
       {(user.currentPosition.type === "ADMIN" || user.currentPosition.type === "PENGAJAR") && (
