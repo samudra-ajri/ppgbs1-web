@@ -17,12 +17,17 @@ import GroupCompletion from "../pages/GroupCompletion"
 import Profile from "../pages/Profile"
 import Footer from "../components/Footer"
 import { useSelector, useDispatch } from "react-redux"
-import { useEffect } from "react"
+import { Suspense, lazy, useEffect } from "react"
 import { logout } from "../features/auth/authSlice"
 import References from "../pages/References"
 import Kibana from "../components/Kibana"
 import { Container } from "@mui/material"
 import MaterialTarget from "../pages/MaterialTarget"
+import { ListSkeleton } from "../components/LoadingSkeleton"
+
+// Dashboard kehadiran (beserta chart.js) dimuat terpisah hanya saat dibuka,
+// supaya tidak ikut diunduh oleh pengguna yang tidak memakainya (~80 KB gzip).
+const PresenceDashboard = lazy(() => import("../pages/PresenceDashboard"))
 
 function MainLayout() {
   const navigate = useNavigate()
@@ -61,6 +66,14 @@ function MainLayout() {
           <Route path='/reset-passwords' element={<ResetPasswordList />} />
           <Route path='/decide-position' element={<DecidePosition />} />
           <Route path='/references' element={<References />} />
+          <Route
+            path='/presence-dashboard'
+            element={
+              <Suspense fallback={<ListSkeleton count={4} />}>
+                <PresenceDashboard />
+              </Suspense>
+            }
+          />
           <Route path='/' element={<Menu />} />
         </Routes>
       </Container>

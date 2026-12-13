@@ -16,6 +16,7 @@ import RestPasswordIcon from "@mui/icons-material/LockResetRounded"
 import QueryStatsIcon from "@mui/icons-material/QueryStatsRounded"
 import BookIcon from "@mui/icons-material/BookOutlined"
 import AddBarIcon from "@mui/icons-material/AddchartRounded"
+import InsightsIcon from "@mui/icons-material/InsightsRounded"
 
 function Menu() {
   const dispatch = useDispatch()
@@ -62,6 +63,15 @@ function Menu() {
             to: "/material-target",
             icon: <AddBarIcon fontSize='large' color='info' />,
             text: "Buat Target Materi",
+          },
+        ]
+      : []),
+    ...(user?.currentPosition?.type === "ADMIN"
+      ? [
+          {
+            to: "/presence-dashboard",
+            icon: <InsightsIcon fontSize='large' color='info' />,
+            text: "Dashboard Kehadiran",
           },
         ]
       : []),

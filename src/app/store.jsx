@@ -22,6 +22,7 @@ import updateCompletionReducer from "../features/updateCompletion/updateCompleti
 import referencesReducer from "../features/references/referenceSlice"
 import materialTargetReducer from "../features/materialTargets/materialTargetSlice"
 import materialReducer from "../features/materials/materialSlice"
+import presenceDashboardReducer from "../features/presenceDashboard/presenceDashboardSlice"
 
 export const store = configureStore({
   reducer: {
@@ -48,6 +49,7 @@ export const store = configureStore({
     references: referencesReducer,
     materialTargets: materialTargetReducer,
     materials: materialReducer,
+    presenceDashboard: presenceDashboardReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
