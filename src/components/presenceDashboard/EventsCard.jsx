@@ -1,4 +1,4 @@
-import { Alert, Box, Button, ButtonBase, Card, CardContent, Chip, Divider, Skeleton, Stack, Typography } from "@mui/material"
+import { Alert, alpha, Box, Button, ButtonBase, Card, CardContent, Chip, Divider, Grid, Skeleton, Stack, Typography } from "@mui/material"
 import ChevronIcon from "@mui/icons-material/ChevronRightRounded"
 import { Link } from "react-router-dom"
 import StatusBar from "./StatusBar"
@@ -48,8 +48,77 @@ function EventRow({ row }) {
   )
 }
 
+const LEVEL_LABELS = { PPG: "PPG", PPD: "PPD", PPK: "PPK", other: "Lainnya" }
+
+// Rekap kegiatan per tingkat penyelenggara untuk seluruh periode (tidak ikut "lebih banyak").
+// Ketuk kotak = filter penyelenggara itu; ketuk lagi kotak yang sedang terpilih = hapus filternya.
+// "Lainnya" tidak bisa difilter (tidak ada tingkatnya), jadi tidak bisa diketuk.
+function LevelSummary({ rows, selected = [], onSelect }) {
+  return (
+    <Grid container spacing={1} sx={{ mt: 1 }}>
+      {rows.map((row) => {
+        const label = LEVEL_LABELS[row.level] ?? row.level
+        const color = rateColor(row.attendanceRate)
+        const isSelected = selected.length === 1 && selected[0] === row.level
+        const canSelect = Boolean(onSelect) && row.level !== "other"
+        return (
+          <Grid item xs={12 / Math.min(rows.length, 3)} key={row.level}>
+            <ButtonBase
+              disabled={!canSelect}
+              onClick={canSelect ? () => onSelect(row.level) : undefined}
+              aria-pressed={canSelect ? isSelected : undefined}
+              aria-label={canSelect ? (isSelected ? `Hapus filter kegiatan ${label}` : `Tampilkan hanya kegiatan ${label}`) : undefined}
+              sx={{
+                display: "block",
+                width: "100%",
+                height: "100%",
+                textAlign: "left",
+                p: 1.25,
+                borderRadius: 2,
+                bgcolor: (theme) => (isSelected ? alpha(theme.palette.info.main, 0.08) : theme.palette.grey[50]),
+                border: 1.5,
+                borderColor: isSelected ? "info.main" : "transparent",
+                transition: "border-color 0.15s, background-color 0.15s",
+                "&:hover": canSelect ? { borderColor: isSelected ? "info.main" : "grey.300" } : undefined,
+              }}
+            >
+              <Typography variant='caption' color='text.secondary' noWrap sx={{ display: "block" }}>
+                <Box component='span' sx={{ fontWeight: 700, color: "text.primary" }}>
+                  {label}
+                </Box>
+              </Typography>
+              <Typography variant='h6' fontWeight='bold' sx={{ lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>
+                {formatNumber(row.events)}
+                <Typography component='span' variant='caption' color='text.secondary' sx={{ ml: 0.5 }}>
+                  kegiatan
+                </Typography>
+              </Typography>
+              {row.events > 0 ? (
+                <>
+                  <Typography
+                    variant='caption'
+                    fontWeight={600}
+                    sx={{ display: "block", mb: 0.5, color: color === "inherit" ? "text.secondary" : `${color}.main` }}
+                  >
+                    {`${formatRate(row.attendanceRate)} hadir`}
+                  </Typography>
+                  <StatusBar hadir={row.hadir} izin={row.izin} alpa={row.alpa} height={4} />
+                </>
+              ) : (
+                <Typography variant='caption' color='text.secondary' sx={{ display: "block" }}>
+                  Belum ada kegiatan
+                </Typography>
+              )}
+            </ButtonBase>
+          </Grid>
+        )
+      })}
+    </Grid>
+  )
+}
+
 // Kegiatan di periode & cakupan dengan rekap kehadiran generus yang lolos filter, dimuat per halaman.
-function EventsCard({ data, isLoading, error, sort, onChangeSort, onShowMore }) {
+function EventsCard({ data, isLoading, error, sort, onChangeSort, onShowMore, selectedLevels = [], onSelectLevel }) {
   const rows = data?.data ?? []
   const total = data?.total ?? 0
   const remaining = Math.max(total - rows.length, 0)
@@ -63,7 +132,13 @@ function EventsCard({ data, isLoading, error, sort, onChangeSort, onShowMore }) 
         <Typography variant='caption' color='text.secondary'>
           {data ? `${formatNumber(total)} kegiatan di periode ini. Ketuk untuk melihat detail.` : "Kegiatan di periode ini"}
         </Typography>
-        <Stack direction='row' spacing={0.75} sx={{ mt: 1 }} alignItems='center'>
+        {data?.byLevel?.length > 0 && <LevelSummary rows={data.byLevel} selected={selectedLevels} onSelect={onSelectLevel} />}
+        {data?.byLevel?.length > 0 && onSelectLevel && (
+          <Typography variant='caption' color='text.secondary' sx={{ display: "block", mt: 0.5 }}>
+            {selectedLevels.length === 1 ? "Ketuk lagi untuk menampilkan semua penyelenggara." : "Ketuk kotak untuk menyaring penyelenggara."}
+          </Typography>
+        )}
+        <Stack direction='row' spacing={0.75} sx={{ mt: 1.5 }} alignItems='center'>
           <Typography variant='caption' color='text.secondary'>
             Urutkan:
           </Typography>

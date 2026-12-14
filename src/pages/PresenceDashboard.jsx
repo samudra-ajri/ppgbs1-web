@@ -632,6 +632,10 @@ function PresenceDashboard() {
           sort={eventsSort}
           onChangeSort={setEventsSort}
           onShowMore={() => setEventsPaging({ key: eventsKey, page: (events?.page ?? eventsPage) + 1 })}
+          selectedLevels={eventLevel}
+          onSelectLevel={(level) =>
+            updateFilters({ eventLevel: eventLevel.length === 1 && eventLevel[0] === level ? [] : [level] })
+          }
         />
       )}
 
