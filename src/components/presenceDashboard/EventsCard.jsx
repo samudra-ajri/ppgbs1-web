@@ -118,7 +118,18 @@ function LevelSummary({ rows, selected = [], onSelect }) {
 }
 
 // Kegiatan di periode & cakupan dengan rekap kehadiran generus yang lolos filter, dimuat per halaman.
-function EventsCard({ data, isLoading, error, sort, onChangeSort, onShowMore, selectedLevels = [], onSelectLevel }) {
+function EventsCard({
+  data,
+  isLoading,
+  error,
+  sort,
+  onChangeSort,
+  onShowMore,
+  selectedLevels = [],
+  onSelectLevel,
+  organizer = null,
+  onClearOrganizer,
+}) {
   const rows = data?.data ?? []
   const total = data?.total ?? 0
   const remaining = Math.max(total - rows.length, 0)
@@ -130,14 +141,22 @@ function EventsCard({ data, isLoading, error, sort, onChangeSort, onShowMore, se
           Kehadiran per Kegiatan
         </Typography>
         <Typography variant='caption' color='text.secondary'>
-          {data ? `${formatNumber(total)} kegiatan di periode ini. Ketuk untuk melihat detail.` : "Kegiatan di periode ini"}
+          {data
+            ? `${formatNumber(total)} kegiatan${organizer ? ` oleh ${organizer}` : ""} di periode ini. Ketuk untuk melihat detail.`
+            : "Kegiatan di periode ini"}
         </Typography>
-        {data?.byLevel?.length > 0 && <LevelSummary rows={data.byLevel} selected={selectedLevels} onSelect={onSelectLevel} />}
-        {data?.byLevel?.length > 0 && onSelectLevel && (
-          <Typography variant='caption' color='text.secondary' sx={{ display: "block", mt: 0.5 }}>
-            {selectedLevels.length === 1 ? "Ketuk lagi untuk menampilkan semua penyelenggara." : "Ketuk kotak untuk menyaring penyelenggara."}
-          </Typography>
+        {organizer && (
+          <Box sx={{ mt: 1 }}>
+            <Chip
+              size='small'
+              color='info'
+              label={`Penyelenggara: ${organizer}`}
+              onDelete={onClearOrganizer}
+              aria-label={`Filter penyelenggara ${organizer}, ketuk silang untuk menghapus`}
+            />
+          </Box>
         )}
+        {data?.byLevel?.length > 0 && <LevelSummary rows={data.byLevel} selected={selectedLevels} onSelect={onSelectLevel} />}
         <Stack direction='row' spacing={0.75} sx={{ mt: 1.5 }} alignItems='center'>
           <Typography variant='caption' color='text.secondary'>
             Urutkan:
@@ -172,7 +191,7 @@ function EventsCard({ data, isLoading, error, sort, onChangeSort, onShowMore, se
 
         {!error && !isLoading && rows.length === 0 && (
           <Typography variant='body2' color='text.secondary' sx={{ py: 2 }}>
-            Belum ada kegiatan dengan data kehadiran.
+            {organizer ? `Belum ada kegiatan ${organizer} dengan data kehadiran.` : "Belum ada kegiatan dengan data kehadiran."}
           </Typography>
         )}
 

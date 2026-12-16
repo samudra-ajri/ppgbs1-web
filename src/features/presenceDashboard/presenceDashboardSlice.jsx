@@ -16,6 +16,20 @@ const initialState = {
   isLoadingEvents: false,
   eventsError: '',
   eventsRequestId: null,
+
+  completion: null,
+  isLoadingCompletion: false,
+  completionError: '',
+  completionRequestId: null,
+
+  completionTrend: null,
+  isLoadingCompletionTrend: false,
+  completionTrendError: '',
+  completionTrendRequestId: null,
+
+  // ringkasan capaian bulan berjalan untuk Sorotan (terpisah dari tab Capaian yang bulannya bisa diganti)
+  completionHighlights: null,
+  completionHighlightsRequestId: null,
 }
 
 const errorMessage = (error) =>
@@ -53,6 +67,42 @@ export const getPresenceEvents = createAsyncThunk(
     try {
       const token = thunkAPI.getState().auth.user.token
       return await presenceDashboardService.getEvents(params, token)
+    } catch (error) {
+      return thunkAPI.rejectWithValue(errorMessage(error))
+    }
+  }
+)
+
+export const getDashboardCompletion = createAsyncThunk(
+  'presenceDashboard/completion',
+  async (params, thunkAPI) => {
+    try {
+      const token = thunkAPI.getState().auth.user.token
+      return await presenceDashboardService.getCompletion(params, token)
+    } catch (error) {
+      return thunkAPI.rejectWithValue(errorMessage(error))
+    }
+  }
+)
+
+export const getCompletionTrend = createAsyncThunk(
+  'presenceDashboard/completionTrend',
+  async (params, thunkAPI) => {
+    try {
+      const token = thunkAPI.getState().auth.user.token
+      return await presenceDashboardService.getCompletionTrend(params, token)
+    } catch (error) {
+      return thunkAPI.rejectWithValue(errorMessage(error))
+    }
+  }
+)
+
+export const getCompletionHighlights = createAsyncThunk(
+  'presenceDashboard/completionHighlights',
+  async (params, thunkAPI) => {
+    try {
+      const token = thunkAPI.getState().auth.user.token
+      return await presenceDashboardService.getCompletion(params, token)
     } catch (error) {
       return thunkAPI.rejectWithValue(errorMessage(error))
     }
@@ -108,6 +158,54 @@ export const presenceDashboardSlice = createSlice({
       })
     addPagedListCases(builder, getPresenceGenerus, 'generus', 'isLoadingGenerus', 'generusError', 'generusRequestId')
     addPagedListCases(builder, getPresenceEvents, 'events', 'isLoadingEvents', 'eventsError', 'eventsRequestId')
+    // Capaian: rekap ikut diganti, daftar generus (completion.generus) ditambahkan saat halaman > 1.
+    builder
+      .addCase(getDashboardCompletion.pending, (state, action) => {
+        state.isLoadingCompletion = true
+        state.completionError = ''
+        state.completionRequestId = action.meta.requestId
+      })
+      .addCase(getDashboardCompletion.fulfilled, (state, action) => {
+        if (state.completionRequestId !== action.meta.requestId) return
+        state.isLoadingCompletion = false
+        const payload = action.payload
+        const isNextPage = payload.generus.page > 1 && state.completion
+        state.completion = isNextPage
+          ? { ...payload, generus: { ...payload.generus, data: [...state.completion.generus.data, ...payload.generus.data] } }
+          : payload
+      })
+      // Sorotan: gagal = sorotan capaian tidak ditampilkan (tanpa pesan error).
+      .addCase(getCompletionTrend.pending, (state, action) => {
+        state.isLoadingCompletionTrend = true
+        state.completionTrendError = ''
+        state.completionTrendRequestId = action.meta.requestId
+      })
+      .addCase(getCompletionTrend.fulfilled, (state, action) => {
+        if (state.completionTrendRequestId !== action.meta.requestId) return
+        state.isLoadingCompletionTrend = false
+        state.completionTrend = action.payload
+      })
+      .addCase(getCompletionTrend.rejected, (state, action) => {
+        if (state.completionTrendRequestId !== action.meta.requestId) return
+        state.isLoadingCompletionTrend = false
+        state.completionTrendError = action.payload || 'Gagal memuat data.'
+      })
+      .addCase(getCompletionHighlights.pending, (state, action) => {
+        state.completionHighlightsRequestId = action.meta.requestId
+      })
+      .addCase(getCompletionHighlights.fulfilled, (state, action) => {
+        if (state.completionHighlightsRequestId !== action.meta.requestId) return
+        state.completionHighlights = action.payload
+      })
+      .addCase(getCompletionHighlights.rejected, (state, action) => {
+        if (state.completionHighlightsRequestId !== action.meta.requestId) return
+        state.completionHighlights = null
+      })
+      .addCase(getDashboardCompletion.rejected, (state, action) => {
+        if (state.completionRequestId !== action.meta.requestId) return
+        state.isLoadingCompletion = false
+        state.completionError = action.payload || 'Gagal memuat data.'
+      })
   },
 })
 

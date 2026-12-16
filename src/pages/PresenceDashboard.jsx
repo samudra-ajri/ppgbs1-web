@@ -24,6 +24,9 @@ import moment from "moment"
 import FilterIcon from "@mui/icons-material/FilterListRounded"
 import CloseIcon from "@mui/icons-material/CloseRounded"
 import {
+  getCompletionHighlights,
+  getCompletionTrend,
+  getDashboardCompletion,
   getPresenceEvents,
   getPresenceGenerus,
   getPresenceOverview,
@@ -37,10 +40,12 @@ import TrendChart from "../components/presenceDashboard/TrendChart"
 import BreakdownCard from "../components/presenceDashboard/BreakdownCard"
 import GenerusCard from "../components/presenceDashboard/GenerusCard"
 import EventsCard from "../components/presenceDashboard/EventsCard"
+import OrganizerCards from "../components/presenceDashboard/OrganizerCards"
 import GenderCard from "../components/presenceDashboard/GenderCard"
 import HeatmapCard from "../components/presenceDashboard/HeatmapCard"
 import RankingCard from "../components/presenceDashboard/RankingCard"
-import HighlightsCard, { buildHighlights } from "../components/presenceDashboard/HighlightsCard"
+import CompletionTab, { formatTargetMonth } from "../components/presenceDashboard/CompletionTab"
+import HighlightsCard, { buildCompletionHighlights, buildHighlights } from "../components/presenceDashboard/HighlightsCard"
 import {
   GRADE_GROUPS,
   PERIOD_OPTIONS,
@@ -59,6 +64,7 @@ import {
 
 const GENERUS_PAGE = 20
 const EVENTS_PAGE = 10
+const COMPLETION_PAGE = 20
 const ORGANIZATION_LIMIT = 10
 
 // startDate/endDate hanya dipakai saat periodId = CUSTOM_PERIOD_ID.
@@ -77,6 +83,7 @@ const TABS = [
   { id: "wilayah", label: "Wilayah" },
   { id: "kegiatan", label: "Kegiatan" },
   { id: "generus", label: "Generus" },
+  { id: "capaian", label: "Capaian" },
 ]
 
 const capitalizeFirst = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text)
@@ -107,9 +114,24 @@ function PresenceDashboard() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { user } = useSelector((state) => state.auth)
-  const { overview, isLoadingOverview, overviewError, generus, isLoadingGenerus, generusError, events, isLoadingEvents, eventsError } = useSelector(
-    (state) => state.presenceDashboard,
-  )
+  const {
+    overview,
+    isLoadingOverview,
+    overviewError,
+    generus,
+    isLoadingGenerus,
+    generusError,
+    events,
+    isLoadingEvents,
+    eventsError,
+    completion,
+    isLoadingCompletion,
+    completionError,
+    completionHighlights,
+    completionTrend,
+    isLoadingCompletionTrend,
+    completionTrendError,
+  } = useSelector((state) => state.presenceDashboard)
 
   const { ppd: ppdList, ppk: ppkList } = useSelector((state) => state.organizations)
 
@@ -129,6 +151,13 @@ function PresenceDashboard() {
   const [drawerFilters, setDrawerFilters] = useState(INITIAL_FILTERS)
   const [generusSort, setGenerusSort] = useState("asc")
   const [eventsSort, setEventsSort] = useState("latest")
+  // Penyelenggara terpilih di kartu "Kegiatan per Penyelenggara": hanya menyaring daftar kegiatan.
+  const [eventsOrganizer, setEventsOrganizer] = useState(null)
+  const eventsListRef = useRef(null)
+  const [completionSort, setCompletionSort] = useState("asc")
+  // Bulan target capaian; default bulan berjalan (dihitung saat halaman dibuka).
+  const [currentMonth] = useState(() => ({ month: moment().month() + 1, year: moment().year() }))
+  const [completionTarget, setCompletionTarget] = useState(currentMonth)
 
   const canPickPpd = level === 0
   const canPickPpk = level <= 1
@@ -164,9 +193,20 @@ function PresenceDashboard() {
   const generusKey = JSON.stringify({ params, generusSort })
   const [generusPaging, setGenerusPaging] = useState({ key: generusKey, page: 1 })
   const generusPage = generusPaging.key === generusKey ? generusPaging.page : 1
-  const eventsKey = JSON.stringify({ params, eventsSort })
+  // Penyelenggara yang tingkatnya tidak lagi dipilih di filter penyelenggara diabaikan.
+  const activeOrganizer =
+    eventsOrganizer && (!eventLevel.length || eventLevel.some((level) => eventsOrganizer.startsWith(`${level} `))) ? eventsOrganizer : null
+  const eventsKey = JSON.stringify({ params, eventsSort, activeOrganizer })
   const [eventsPaging, setEventsPaging] = useState({ key: eventsKey, page: 1 })
   const eventsPage = eventsPaging.key === eventsKey ? eventsPaging.page : 1
+  // Capaian hanya memakai filter wilayah & kelas (target bulan berjalan, bukan periode).
+  const completionParams = useMemo(
+    () => ({ ppd, ppk, grade: gradeParam, month: completionTarget.month, year: completionTarget.year }),
+    [ppd, ppk, gradeParam, completionTarget],
+  )
+  const completionKey = JSON.stringify({ completionParams, completionSort })
+  const [completionPaging, setCompletionPaging] = useState({ key: completionKey, page: 1 })
+  const completionPage = completionPaging.key === completionKey ? completionPaging.page : 1
 
   useEffect(() => {
     if (!user) {
@@ -213,8 +253,40 @@ function PresenceDashboard() {
     const requestKey = `${eventsKey}|${eventsPage}`
     if (eventsRequestRef.current === requestKey && !eventsErrorRef.current) return
     eventsRequestRef.current = requestKey
-    dispatch(getPresenceEvents({ ...params, sort: eventsSort, page: eventsPage, size: EVENTS_PAGE }))
-  }, [dispatch, isAdmin, activeTab, params, eventsKey, eventsSort, eventsPage])
+    dispatch(getPresenceEvents({ ...params, organizer: activeOrganizer, sort: eventsSort, page: eventsPage, size: EVENTS_PAGE }))
+  }, [dispatch, isAdmin, activeTab, params, eventsKey, eventsSort, eventsPage, activeOrganizer])
+
+  const completionRequestRef = useRef("")
+  const completionErrorRef = useRef("")
+  completionErrorRef.current = completionError
+  useEffect(() => {
+    if (!isAdmin || activeTab !== "capaian") return
+    const requestKey = `${completionKey}|${completionPage}`
+    if (completionRequestRef.current === requestKey && !completionErrorRef.current) return
+    completionRequestRef.current = requestKey
+    dispatch(getDashboardCompletion({ ...completionParams, sort: completionSort, page: completionPage, size: COMPLETION_PAGE }))
+  }, [dispatch, isAdmin, activeTab, completionParams, completionKey, completionSort, completionPage])
+
+  // Tren capaian: tidak bergantung bulan terpilih, hanya wilayah & kelas.
+  const trendParamsKey = JSON.stringify({ ppd, ppk, grade: gradeParam })
+  const trendRequestRef = useRef("")
+  const trendErrorRef = useRef("")
+  trendErrorRef.current = completionTrendError
+  useEffect(() => {
+    if (!isAdmin || activeTab !== "capaian") return
+    if (trendRequestRef.current === trendParamsKey && !trendErrorRef.current) return
+    trendRequestRef.current = trendParamsKey
+    dispatch(getCompletionTrend(JSON.parse(trendParamsKey)))
+  }, [dispatch, isAdmin, activeTab, trendParamsKey])
+
+  // Sorotan capaian: selalu bulan berjalan, ikut filter wilayah & kelas. Diambil saat Ringkasan dibuka.
+  const highlightParamsKey = JSON.stringify({ ppd, ppk, grade: gradeParam, ...currentMonth })
+  const highlightRequestRef = useRef("")
+  useEffect(() => {
+    if (!isAdmin || activeTab !== "ringkasan" || highlightRequestRef.current === highlightParamsKey) return
+    highlightRequestRef.current = highlightParamsKey
+    dispatch(getCompletionHighlights({ ...JSON.parse(highlightParamsKey), page: 1, size: 1 }))
+  }, [dispatch, isAdmin, activeTab, highlightParamsKey])
 
   if (!user || !isAdmin) return null
 
@@ -438,11 +510,14 @@ function PresenceDashboard() {
         gradeGroupRows,
         byPpd: overview.byPpd,
         byPpk: overview.byPpk,
+        organizersWithoutEvents: overview.organizersWithoutEvents,
+        scopeLevel: overview.scope?.level,
       })
     : null
   const isFirstLoad = isLoadingOverview && !overview
   const isEmpty = overview && overview.summary.total === 0
   const isOverviewTab = activeTab === "ringkasan" || activeTab === "wilayah"
+  const isCompletionTab = activeTab === "capaian"
 
   return (
     <Box sx={{ pb: 10 }}>
@@ -452,11 +527,11 @@ function PresenceDashboard() {
         </Typography>
         <Typography variant='body2' color='text.secondary'>
           <Box component='span' sx={{ whiteSpace: "nowrap" }}>
-            {formatDateRange(params.startDate, params.endDate)}
+            {isCompletionTab ? `Target ${formatTargetMonth(completionTarget)}` : formatDateRange(params.startDate, params.endDate)}
           </Box>
-          {overview?.generatedAt && (
+          {(isCompletionTab ? completion : overview)?.generatedAt && (
             <Box component='span' sx={{ whiteSpace: "nowrap" }}>
-              {` · diperbarui ${new Date(overview.generatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`}
+              {` · diperbarui ${new Date((isCompletionTab ? completion : overview).generatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`}
             </Box>
           )}
         </Typography>
@@ -543,7 +618,7 @@ function PresenceDashboard() {
 
       {isOverviewTab && isFirstLoad && <DashboardSkeleton />}
 
-      {isEmpty && (
+      {isEmpty && !isCompletionTab && (
         <Card variant='outlined' sx={{ ...cardSx, mb: 2 }}>
           <CardContent>
             <Typography variant='body1' fontWeight='bold'>
@@ -559,7 +634,17 @@ function PresenceDashboard() {
       {!isEmpty && activeTab === "ringkasan" && overview && !overviewError && (
         <Box sx={{ opacity: isLoadingOverview ? 0.5 : 1, transition: "opacity 0.2s" }}>
           <SummaryCards summary={overview.summary} previous={overview.previous} />
-          <HighlightsCard highlights={highlights} onOpenWilayah={hasWilayah ? () => onChangeTab(null, "wilayah") : null} />
+          <HighlightsCard
+            highlights={highlights}
+            completionHighlights={buildCompletionHighlights(completionHighlights)}
+            onOpenWilayah={hasWilayah ? () => onChangeTab(null, "wilayah") : null}
+            onOpenKegiatan={() => onChangeTab(null, "kegiatan")}
+            onOpenCapaian={() => {
+              // sorotan capaian selalu bulan berjalan, jadi tab Capaian dibuka di bulan yang sama
+              setCompletionTarget(currentMonth)
+              onChangeTab(null, "capaian")
+            }}
+          />
           {/* Rentang satu hari hanya punya satu titik: grafik tren tidak bermakna. */}
           {overview.trend.length > 1 && (
             <TrendChart
@@ -625,18 +710,37 @@ function PresenceDashboard() {
       )}
 
       {!isEmpty && activeTab === "kegiatan" && (
-        <EventsCard
+        <OrganizerCards
           data={events}
           isLoading={isLoadingEvents}
-          error={eventsError}
-          sort={eventsSort}
-          onChangeSort={setEventsSort}
-          onShowMore={() => setEventsPaging({ key: eventsKey, page: (events?.page ?? eventsPage) + 1 })}
-          selectedLevels={eventLevel}
-          onSelectLevel={(level) =>
-            updateFilters({ eventLevel: eventLevel.length === 1 && eventLevel[0] === level ? [] : [level] })
-          }
+          // nama desa di kotak PPK hanya kalau cakupannya lebih dari satu desa
+          showPpd={events?.scope?.level === "PPG" && !events.scope.ppd && !events.scope.ppk}
+          selected={activeOrganizer}
+          onSelect={(name) => {
+            const isSame = name === activeOrganizer
+            setEventsOrganizer(isSame ? null : name)
+            if (!isSame) eventsListRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }}
         />
+      )}
+
+      {!isEmpty && activeTab === "kegiatan" && (
+        <Box ref={eventsListRef} sx={{ scrollMarginTop: 72 }}>
+          <EventsCard
+            data={events}
+            isLoading={isLoadingEvents}
+            error={eventsError}
+            sort={eventsSort}
+            onChangeSort={setEventsSort}
+            onShowMore={() => setEventsPaging({ key: eventsKey, page: (events?.page ?? eventsPage) + 1 })}
+            selectedLevels={eventLevel}
+            onSelectLevel={(level) =>
+              updateFilters({ eventLevel: eventLevel.length === 1 && eventLevel[0] === level ? [] : [level] })
+            }
+            organizer={activeOrganizer}
+            onClearOrganizer={() => setEventsOrganizer(null)}
+          />
+        </Box>
       )}
 
       {!isEmpty && activeTab === "generus" && (
@@ -648,6 +752,30 @@ function PresenceDashboard() {
           onChangeSort={setGenerusSort}
           showPpd={showPpdOnPpk}
           onShowMore={() => setGenerusPaging({ key: generusKey, page: (generus?.page ?? generusPage) + 1 })}
+        />
+      )}
+
+      {isCompletionTab && (
+        <CompletionTab
+          data={completion}
+          isLoading={isLoadingCompletion}
+          error={completionError}
+          onRetry={() =>
+            dispatch(getDashboardCompletion({ ...completionParams, sort: completionSort, page: completionPage, size: COMPLETION_PAGE }))
+          }
+          sort={completionSort}
+          onChangeSort={setCompletionSort}
+          onShowMore={() => setCompletionPaging({ key: completionKey, page: (completion?.generus?.page ?? completionPage) + 1 })}
+          onPpdClick={onPpdClick}
+          onPpkClick={onPpkClick}
+          showPpd={Boolean(completion?.byPpd)}
+          target={completionTarget}
+          currentMonth={currentMonth}
+          onChangeTarget={setCompletionTarget}
+          trend={completionTrend}
+          isLoadingTrend={isLoadingCompletionTrend}
+          trendError={completionTrendError}
+          onRetryTrend={() => dispatch(getCompletionTrend(JSON.parse(trendParamsKey)))}
         />
       )}
 

@@ -33,7 +33,21 @@ const getEvents = async (params, token) => {
   return response.data.data
 }
 
+// Capaian target materi bulan berjalan (endpoint terpisah dari kehadiran).
+const getCompletion = async (params, token) => {
+  const response = await API.get('/dashboards/completions' + toQuery(params), withAuth(token))
+  return response.data.data
+}
+
+// Tren capaian per bulan (12 bulan bertarget terakhir).
+const getCompletionTrend = async (params, token) => {
+  const response = await API.get('/dashboards/completions/trend' + toQuery(params), withAuth(token))
+  return response.data.data
+}
+
 const presenceDashboardService = {
+  getCompletion,
+  getCompletionTrend,
   getEvents,
   getOverview,
   getGenerus,

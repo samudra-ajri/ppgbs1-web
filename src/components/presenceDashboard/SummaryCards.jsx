@@ -6,13 +6,14 @@ import { cardSx, formatNumber, formatRate, rateChange, rateColor } from "./prese
 
 // Perbandingan dengan periode sebelumnya (panjang sama, tepat sebelum periode ini).
 // Ditulis dengan persentase periode sebelumnya, bukan selisih "poin", supaya tidak ambigu.
-function Delta({ rate, previousRate }) {
+// periodLabel: sebutan pembanding (mis. "bulan sebelumnya").
+export function Delta({ rate, previousRate, periodLabel = "periode sebelumnya" }) {
   // Aturan naik/turun/sama sama dengan baris lain (selisih < 1 dianggap sama).
   const change = rateChange(rate, previousRate)
   if (!change) {
     return (
       <Typography variant='caption' color='text.secondary'>
-        Belum ada data periode sebelumnya
+        {`Belum ada data ${periodLabel}`}
       </Typography>
     )
   }
@@ -26,7 +27,7 @@ function Delta({ rate, previousRate }) {
         {isFlat ? "Sama" : isUp ? "Naik" : "Turun"}
       </Typography>
       <Typography variant='caption' color='text.secondary'>
-        {isFlat ? `dengan periode sebelumnya (${formatRate(previousRate)})` : `dari ${formatRate(previousRate)} periode sebelumnya`}
+        {isFlat ? `dengan ${periodLabel} (${formatRate(previousRate)})` : `dari ${formatRate(previousRate)} ${periodLabel}`}
       </Typography>
     </Stack>
   )
